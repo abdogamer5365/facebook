@@ -44,7 +44,7 @@ if os.environ.get("COOKIES_B64"):
     log.info("Cookies loaded")
 
 SUPPORTED = re.compile(
-    r"https?://(?:[\w-]+\.)*(?:facebook\.com|fb\.watch|fb\.com|youtube\.com|youtu\.be)/\S+",
+    r"https?://(?:[\w-]+\.)*(?:facebook\.com|fb\.watch|fb\.com|youtube\.com|youtu\.be|instagram\.com|instagr\.am)/\S+",
     re.I,
 )
 
@@ -106,7 +106,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("🚫 البوت ده خاص.")
         return
     await update.message.reply_text(
-        "أهلاً 👋\nابعتلي رابط فيديو من يوتيوب أو فيسبوك وهسيبك تختار الجودة."
+        "أهلاً 👋\nابعتلي رابط فيديو من يوتيوب أو فيسبوك أو إنستجرام وهسيبك تختار الجودة."
     )
 
 
@@ -121,7 +121,7 @@ async def on_link(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     m = SUPPORTED.search(update.message.text or "")
     if not m:
-        await update.message.reply_text("ابعتلي رابط يوتيوب أو فيسبوك صحيح.")
+        await update.message.reply_text("ابعتلي رابط يوتيوب أو فيسبوك أو إنستجرام صحيح.")
         return
 
     key = uuid.uuid4().hex[:8]
@@ -202,7 +202,9 @@ async def on_choice(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except yt_dlp.utils.DownloadError as e:
             log.warning("download error: %s", e)
             msg = str(e)
-            if "Sign in" in msg or "bot" in msg.lower():
+            if "[Instagram" in msg and ("login" in msg.lower() or "cookies" in msg):
+                text = "❌ إنستجرام طالب تسجيل دخول. ضيف COOKIES_B64 في إعدادات Railway."
+            elif "Sign in" in msg or "bot" in msg.lower():
                 text = "❌ يوتيوب طالب تسجيل دخول. ضيف COOKIES_B64 في إعدادات Railway."
             else:
                 text = "❌ معرفتش أنزل الفيديو. ممكن يكون خاص أو الرابط غلط."
